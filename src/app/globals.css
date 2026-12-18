@@ -1,0 +1,135 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-navy: #0e2a5a;        /* deep blue panels (footer, CTA bands) */
+  --color-ink: #0f2142;         /* primary text */
+  --color-surface: #ffffff;     /* cards, inputs, dropdowns */
+  --color-brand: #2563eb;       /* blue fills (buttons) */
+  --color-brand-dark: #1d4ed8;
+  --color-sky: #1d4ed8;         /* blue text/links on white */
+  --color-sky-hover: #1e3a8a;
+  --color-teal: #3b9bf5;        /* light-blue accent (icons, bars) */
+  --color-teal-ink: #1d5fd0;    /* accent for small text */
+  --color-soft: #f2f7fe;        /* alternate section background */
+  --color-muted: #566a88;
+  --color-line: #dbe6f6;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-manrope), var(--font-inter), system-ui, sans-serif;
+  --font-accent: var(--font-jakarta), var(--font-inter), system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+}
+
+body {
+  background: #ffffff;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Justified body paragraphs; utilities (text-center, text-left...) still win, and centred containers stay centred */
+@layer base {
+  p { hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
+  /* justify from tablet up; on phones the lines are too short and justification leaves large gaps */
+  @media (min-width: 640px) {
+    p { text-align: justify; text-justify: inter-word; }
+    .text-center p, .text-right p { text-align: inherit; }
+  }
+}
+.eyebrow { text-align: inherit; hyphens: none; }
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  font-weight: 800;
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-brand);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* subtle page transition */
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.page-in { animation: page-in 0.45s ease-out both; }
+
+@keyframes drift {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.drift { animation: drift 9s ease-in-out infinite; }
+
+@keyframes pulse-node {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+.pulse-node { animation: pulse-node 4s ease-in-out infinite; }
+
+@keyframes orb {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(36px, -26px) scale(1.1); }
+}
+.orb { animation: orb 16s ease-in-out infinite; }
+.orb-b { animation-duration: 21s; animation-direction: reverse; }
+
+/* ---- path finder ---- */
+@keyframes pf-in { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes pf-draw { to { stroke-dashoffset: 0; } }
+@keyframes pf-ping { 0% { transform: scale(1); opacity: .6; } 100% { transform: scale(2.6); opacity: 0; } }
+@keyframes pf-sheen { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.pf-in { opacity: 0; animation: pf-in .5s cubic-bezier(.2,.7,.2,1) forwards; animation-delay: var(--i, 0s); }
+.pf-draw { stroke-dasharray: var(--len, 300); stroke-dashoffset: var(--len, 300); animation: pf-draw 1s ease-out .15s forwards; }
+.pf-ping { transform-box: fill-box; transform-origin: center; animation: pf-ping 1.8s ease-out infinite; }
+.pf-bar { background-image: linear-gradient(90deg, var(--color-brand), var(--color-teal), var(--color-brand)); background-size: 200% 100%; animation: pf-sheen 3s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .page-in, .drift, .pulse-node, .orb, .pf-bar, .pf-ping { animation: none; }
+  .pf-in { opacity: 1; animation: none; }
+  .pf-draw { stroke-dashoffset: 0; animation: none; }
+  * { transition-duration: 0.01ms !important; }
+}
+
+.eyebrow {
+  font-family: var(--font-accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-teal-ink);
+}
+
+.grid-bg {
+  background-image:
+    linear-gradient(to right, rgb(37 99 235 / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(37 99 235 / 0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+/* ---- scroll reveal ----
+   Content is visible by default. Only after the Reveal component has mounted (JS is
+   running) does it mark off-screen blocks as .pending, so a script failure can never
+   leave the page blank. */
+.reveal.pending { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s ease; transition-delay: var(--d, 0s); }
+.reveal.pending.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal.pending { opacity: 1; transform: none; transition: none; }
+}
+
+/* heading accent bar */
+.accent-bar::after { content: ""; display: block; width: 3.25rem; height: 4px; border-radius: 4px; margin-top: 1rem; background: linear-gradient(90deg, var(--color-teal), var(--color-brand)); }
+.text-center.accent-bar::after, .accent-bar.text-center::after { margin-inline: auto; }
